@@ -1,0 +1,10 @@
+# NOTE: custom IndicTrans2 model code is written against transformers 4.x.
+# If loading or generation fails, the transformers version is the first thing to try changing.
+torch
+transformers<5
+accelerate
+sentencepiece
+fastapi
+uvicorn
+pydantic
+git+https://github.com/VarunGumma/IndicTransToolkit.git

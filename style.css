@@ -1,0 +1,28 @@
+:root{--bg:#f4f7f6;--card:#fff;--ink:#14302d;--mut:#5b716e;--pri:#0f766e;--onpri:#fff;--bd:#d5e0de;--warn:#fff4d6;--warnink:#6b4e00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1b1a;--card:#172625;--ink:#e6f2f0;--mut:#9ab3af;--pri:#2dd4bf;--onpri:#06201d;--bd:#2a403d;--warn:#3a3112;--warnink:#f3d98a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1b1a;--card:#172625;--ink:#e6f2f0;--mut:#9ab3af;--pri:#2dd4bf;--onpri:#06201d;--bd:#2a403d;--warn:#3a3112;--warnink:#f3d98a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans","Noto Naskh Arabic","Noto Sans Ol Chiki","Noto Sans Meetei Mayek",system-ui,sans-serif;line-height:1.45}
+#app{max-width:440px;margin:0 auto;padding:16px}
+.banner{background:var(--warn);color:var(--warnink);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px}
+button,select,input{font:inherit}
+.btn{display:block;box-sizing:border-box;width:100%;padding:14px;border-radius:12px;border:1px solid var(--pri);background:var(--pri);color:var(--onpri);font-weight:600;margin:8px 0;cursor:pointer;text-align:center}
+.btn.alt{background:transparent;color:var(--pri)}
+.btn.sel{background:var(--pri);color:var(--onpri)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+select,input[type=time],textarea{box-sizing:border-box;width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--ink)}
+.screen{display:none}.screen.on{display:block}
+.frame{position:relative}
+video,img.shot{width:100%;border-radius:12px;background:#000;display:block}
+.frame i{position:absolute;inset:12% 8%;border:3px dashed #fff;border-radius:10px;pointer-events:none}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.msg{padding:10px 12px;border-radius:12px;margin:6px 0;max-width:85%}
+.me{background:var(--pri);color:var(--onpri);margin-inline-start:auto}
+.ai{background:var(--bg);border:1px solid var(--bd)}
+.ring{width:88px;height:88px;border-radius:50%;background:var(--pri);margin:8px auto;display:grid;place-items:center;font-size:36px;animation:p 1.6s infinite}
+@keyframes p{50%{transform:scale(1.08);opacity:.8}}
+.mut{color:var(--mut);font-size:13px}
+.clock{text-align:center;font-size:22px;font-variant-numeric:tabular-nums}
+.pic{font-size:22px}

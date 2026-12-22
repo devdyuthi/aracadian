@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arcadian</title>
+<meta name="claude:search" content="Concept prototype of Arcadian, a multilingual prescription explainer covering the 22 scheduled languages of India plus English. Pick a language, photograph or sample a prescription, confirm the details, join a call-style chat, then review the call summary, call logs and reminders. Teal phone-style interface with sample data only.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ol+Chiki&family=Noto+Sans+Meetei+Mayek&family=Noto+Naskh+Arabic&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<div class="banner" data-t="demo_banner"></div>
+<p id="navst" class="mut" hidden></p>
+
+<section id="home" class="screen on">
+ <h1 style="margin:4px 0">Arcadian</h1>
+ <p class="mut" data-t="tagline"></p>
+ <div class="card">
+  <label for="lang" data-t="select_language"></label>
+  <select id="lang"></select>
+  <p id="pend" class="mut" hidden>Translation pending. Showing English.</p>
+  <div style="display:flex;gap:8px;margin-top:10px">
+   <button class="btn alt" id="mt" data-t="mode_text"></button>
+   <button class="btn alt" id="mv" data-t="mode_voice"></button>
+  </div>
+ </div>
+ <button class="btn" id="upload" data-t="upload" disabled></button>
+ <button class="btn" id="chat" data-t="chat" disabled></button>
+ <button class="btn alt" id="logsb" data-t="logs"></button>
+ <button class="btn alt" id="remb" data-t="reminders"></button>
+ <p class="mut" data-t="disclaimer"></p>
+ <details class="mut"><summary>Developer: translations</summary>
+  <p>1. Copy the English strings below into the Colab notebook.</p>
+  <textarea id="en" rows="5" readonly></textarea>
+  <p>2. Paste the translated JSON from Colab here, then Apply.</p>
+  <textarea id="imp" rows="5"></textarea>
+  <button class="btn alt" id="apply">Apply</button>
+  <p id="st"></p>
+ </details>
+</section>
+
+<section id="up" class="screen">
+ <h2 data-t="upload"></h2>
+ <div class="frame"><video id="vid" playsinline muted hidden></video><i id="fr" hidden></i><img id="shot" class="shot" alt="" hidden></div>
+ <canvas id="cv" hidden></canvas>
+ <p id="hint" class="mut"></p>
+ <button class="btn" id="snap" data-t="take_photo" hidden></button>
+ <button class="btn" id="usep" data-t="use_photo" hidden></button>
+ <button class="btn alt" id="retake" data-t="retake" hidden></button>
+ <label class="btn alt"><span data-t="choose_photo"></span><input type="file" id="file" accept="image/*" capture="environment" hidden></label>
+ <button class="btn alt" id="sample" data-t="use_sample"></button>
+ <button class="btn alt back" data-t="back"></button>
+</section>
+
+<section id="cf" class="screen">
+ <h2 data-t="confirm_title"></h2>
+ <p class="mut" data-t="confirm_note"></p>
+ <div class="card" id="rows"></div>
+ <p class="mut" data-t="sim_note"></p>
+ <button class="btn" id="ok" data-t="confirm_ok"></button>
+ <button class="btn alt back" data-t="back"></button>
+</section>
+
+<section id="cs" class="screen">
+ <h2 data-t="consent_title"></h2>
+ <div class="card"><p data-t="consent_body"></p><p class="mut" data-t="consent_voice_required"></p></div>
+ <button class="btn alt" id="micc" data-t="tap_speak"></button>
+ <p id="cst" class="mut"></p>
+ <button class="btn alt back" data-t="back"></button>
+</section>
+
+<section id="call" class="screen">
+ <div class="ring" id="ring">🎙️</div>
+ <div class="clock" id="clock">0:00</div>
+ <div class="card" id="cb" style="min-height:200px"></div>
+ <p id="st2" class="mut"></p>
+ <button class="btn" id="mic" data-t="tap_speak"></button>
+ <div style="display:flex;gap:8px"><input id="q" type="text" autocomplete="off" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--ink)"><button class="btn alt" id="send" data-t="send" style="width:auto;margin:0;padding:0 16px"></button></div>
+ <button class="btn" id="end" data-t="end_call" style="background:#b42318;border-color:#b42318;color:#fff"></button>
+</section>
+
+<section id="sum" class="screen">
+ <h2 data-t="summary_title"></h2>
+ <div class="card"><div id="sumtxt"></div><p class="mut" data-t="saved"></p></div>
+ <div class="card"><b data-t="transcript"></b><div id="tr"></div></div>
+ <button class="btn" id="toRem" data-t="set_reminder"></button>
+ <button class="btn alt back" data-t="back"></button>
+</section>
+
+<section id="lg" class="screen">
+ <h2 data-t="logs"></h2>
+ <div id="loglist"></div>
+ <button class="btn alt back" data-t="back"></button>
+</section>
+
+<section id="rm" class="screen">
+ <h2 data-t="reminders"></h2>
+ <div class="card"><input type="time" id="t1" value="08:00"><br><br><input type="time" id="t2" value="20:00"></div>
+ <button class="btn" id="setrem" data-t="set_reminder"></button>
+ <div id="remlist"></div>
+ <button class="btn alt back" data-t="back"></button>
+</section>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
