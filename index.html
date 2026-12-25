@@ -4,14 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arcadian</title>
-<meta name="claude:search" content="Concept prototype of Arcadian, a multilingual prescription explainer covering the 22 scheduled languages of India plus English. Pick a language, photograph or sample a prescription, confirm the details, join a call-style chat, then review the call summary, call logs and reminders. Teal phone-style interface with sample data only.">
+<meta name="claude:search" content="Concept prototype of Arcadian, a multilingual prescription explainer covering the 22 scheduled languages of India plus English. Choose text or voice mode, select a language, photograph or sample a prescription, explore options, and review call summaries and reminders. Teal phone-style interface with sample data only.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ol+Chiki&family=Noto+Sans+Meetei+Mayek&family=Noto+Naskh+Arabic&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
+<div class="mode-overlay" id="modeDialog" role="dialog" aria-modal="true" aria-labelledby="modeTitle" aria-describedby="modeHelp">
+ <div class="mode-card">
+  <button class="mode-close" id="modeClose" type="button" aria-label="Close and use text mode">×</button>
+  <h2 id="modeTitle" data-t="mode_prompt"></h2>
+  <p class="mut" id="modeHelp" data-t="mode_help"></p>
+  <button class="btn alt" id="modeText" data-t="mode_text"></button>
+  <button class="btn" id="modeVoice" data-t="mode_voice"></button>
+ </div>
+</div>
+<div id="appContent" inert>
 <div class="banner" data-t="demo_banner"></div>
 <p id="navst" class="mut" hidden></p>
+<button class="btn alt narration-control" id="narrate" data-t="narrate_start" aria-pressed="false"></button>
 
 <section id="home" class="screen on">
  <h1 style="margin:4px 0">Arcadian</h1>
@@ -26,7 +37,7 @@
   </div>
  </div>
  <button class="btn" id="upload" data-t="upload" disabled></button>
- <button class="btn" id="chat" data-t="chat" disabled></button>
+ <button class="btn alt" id="optionsBtn" data-t="options" disabled></button>
  <button class="btn alt" id="logsb" data-t="logs"></button>
  <button class="btn alt" id="remb" data-t="reminders"></button>
  <p class="mut" data-t="disclaimer"></p>
@@ -64,8 +75,9 @@
 
 <section id="cs" class="screen">
  <h2 data-t="consent_title"></h2>
- <div class="card"><p data-t="consent_body"></p><p class="mut" data-t="consent_voice_required"></p></div>
+ <div class="card"><p data-t="consent_body"></p><p class="mut" id="consentPrompt"></p></div>
  <button class="btn alt" id="micc" data-t="tap_speak"></button>
+ <button class="btn" id="agreeText" data-t="consent_agree" hidden></button>
  <p id="cst" class="mut"></p>
  <button class="btn alt back" data-t="back"></button>
 </section>
@@ -101,6 +113,22 @@
  <div id="remlist"></div>
  <button class="btn alt back" data-t="back"></button>
 </section>
+
+<section id="options" class="screen">
+ <h2 data-t="options_title"></h2>
+ <p class="mut" data-t="options_intro"></p>
+ <div class="card">
+  <b data-t="option_language_title"></b><p data-t="option_language"></p>
+  <b data-t="option_upload_title"></b><p data-t="option_upload"></p>
+  <b data-t="option_sample_title"></b><p data-t="option_sample"></p>
+  <b data-t="option_text_title"></b><p data-t="option_text"></p>
+  <b data-t="option_voice_title"></b><p data-t="option_voice"></p>
+  <b data-t="option_logs_title"></b><p data-t="option_logs"></p>
+  <b data-t="option_reminders_title"></b><p data-t="option_reminders"></p>
+ </div>
+ <button class="btn alt back" data-t="back"></button>
+</section>
+</div>
 </div>
 
 <script src="config.js"></script>

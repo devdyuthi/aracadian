@@ -6,7 +6,28 @@ demo_banner:"Concept prototype. Sample prescription only. Not medical advice.",
 tagline:"Understand your prescription in your own language",
 select_language:"Select your language",
 mode_text:"Text mode",mode_voice:"Voice mode",
-upload:"Upload a prescription",chat:"Talk to the assistant",
+mode_prompt:"How would you like to use Arcadian?",
+mode_help:"Choose voice mode to hear and speak, or text mode to read and type. You can change this later.",
+upload:"Upload a prescription",
+options:"Hear about all the options",options_title:"Your options",
+options_intro:"Here are the ways you can use Arcadian.",
+option_language_title:"Language and mode",
+option_language:"Choose a language, then use text mode to read and type or voice mode to hear and speak.",
+option_upload_title:"Upload a prescription",
+option_upload:"Take a photo of a prescription or choose an image from your device.",
+option_sample_title:"Try the sample",
+option_sample:"Use the sample prescription to explore the prototype without uploading a photo.",
+option_text_title:"Text mode",
+option_text:"Read the information and type questions. Text mode does not use your microphone.",
+option_voice_title:"Voice mode",
+option_voice:"Hear screen narration and speak when prompted. Your browser may ask permission to use the microphone.",
+option_logs_title:"Call logs",
+option_logs:"Review summaries of completed calls.",
+option_reminders_title:"Reminders",
+option_reminders:"Set sample medicine reminder times.",
+narrate_start:"Start narration",narrate_stop:"Stop narration",
+consent_text_required:"Select “I agree and continue” if you want to proceed.",
+consent_agree:"I agree and continue",
 logs:"Call logs",reminders:"Reminders",
 disclaimer:"This translation may be imperfect. Please confirm with your doctor or pharmacist.",
 camera_hint:"Fit the whole prescription inside the frame",
@@ -45,7 +66,7 @@ saved:"Saved to call logs",set_reminder:"Set reminder",no_logs:"No calls yet",ba
 }};
 const $=i=>document.getElementById(i),Q=s=>document.querySelectorAll(s);
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let lang="",mode="voice",stream,chk,hk="camera_hint",tick,secs=0,logs=[],rems=[],turns=[],topics=[],consents=[],callActive=false,callBusy=false,callRecognizer=null,callListenPending=false,callVoiceBlocked=false,callListenTimer,langLoads={},speechGeneration=0,screenReadTimer;
+let lang="",mode="text",stream,chk,hk="camera_hint",tick,secs=0,logs=[],rems=[],turns=[],topics=[],consents=[],callActive=false,callBusy=false,callRecognizer=null,activeRecognizer=null,stopActiveRecognizer=null,callListenPending=false,callVoiceBlocked=false,callListenTimer,langLoads={},speechGeneration=0,speechActive=false,screenReadTimer;
 const t=k=>(T[lang]&&T[lang][k])||T.en[k];
 const RX=[["urgent",/overdose|too much|double dose|swell|breath|rash|faint|vomit|allerg|chest|emergency|unconscious|bleed/i],["days",/how long|how many days|until when|for how|duration|course|finish/i],["dose",/how much|how many (tablets?|pills?)|dose|dosage|quantity/i],["food",/food|meal|eat|stomach|breakfast|lunch|dinner/i],["timing",/when|how often|how many times|\btimes?\b|twice|daily|morning|night|evening|schedule/i]];
 function intent(en){const m=RX.find(([,r])=>r.test(en));return m?m[0]:"none"}
@@ -66,8 +87,14 @@ function render(){
  Q("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
  const h=document.documentElement;h.dir=["ks","sd","ur"].includes(lang)?"rtl":"ltr";h.lang=lang||"en";
  $("pend").hidden=!lang||lang==="en"||!!T[lang];
- $("upload").disabled=$("chat").disabled=!lang;
+ $("upload").disabled=$("optionsBtn").disabled=!lang;
  $("mt").disabled=$("mv").disabled=!lang;
+ $("narrate").disabled=!lang;
+ $("narrate").textContent=t(speechActive?"narrate_stop":"narrate_start");
+ $("narrate").setAttribute("aria-pressed",String(speechActive));
+ $("mic").hidden=$("micc").hidden=mode!=="voice";
+ $("agreeText").hidden=mode!=="text";
+ $("consentPrompt").textContent=t(mode==="voice"?"consent_voice_required":"consent_text_required");
  $("mt").classList.toggle("sel",mode==="text");$("mv").classList.toggle("sel",mode==="voice");
  $("hint").textContent=t(hk);$("q").placeholder=t("type_q");
  $("rows").innerHTML=[["💊","medicine"],["🔢","dose","dose_val"],["🕗","often","often_val"],["🍚","food","food_val"],["📅","days","days_val"]].map(([p,l,v])=>`<div class="row"><span><span class="pic">${p}</span> <b>${t(l)}</b></span><span>${v?t(v):"Sample Medicine A 500 mg"}</span></div>`).join("");
@@ -110,8 +137,8 @@ async function loadLang(c){
  return langLoads[c];
 }
 function speak(s,done,force=false){
- const generation=++speechGeneration,finish=()=>{if(generation===speechGeneration&&done)done()};
- if((mode!=="voice"&&!callActive&&!force)||!("speechSynthesis" in window)||!VOICE[lang]){finish();return false}
+ const generation=++speechGeneration,finish=()=>{if(generation===speechGeneration){speechActive=false;renderNarrationButton();if(done)done()}};
+ if((mode!=="voice"&&!force)||!("speechSynthesis" in window)||!VOICE[lang]){finish();return false}
  const p=VOICE[lang].slice(0,2).toLowerCase();
  if(!speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith(p))){finish();return false}
  const parts=s.match(/[^.!?।॥؟]+[.!?।॥؟]+|[^.!?।॥؟]+$/g)||[s],chunks=[];let chunk="";
@@ -124,6 +151,7 @@ function speak(s,done,force=false){
   else chunk+=part;
  });
  if(chunk.trim())chunks.push(chunk.trim());
+ speechActive=true;renderNarrationButton();
  let index=0;
  const next=()=>{
   if(generation!==speechGeneration)return;
@@ -132,9 +160,14 @@ function speak(s,done,force=false){
  };
  speechSynthesis.resume();next();return true;
 }
-function cancelSpeech(){speechGeneration++;if("speechSynthesis" in window)speechSynthesis.cancel()}
-function readScreen(id,includeBody=true){
- if(mode!=="voice"||!lang||!$(id))return;
+function renderNarrationButton(){
+ const button=$("narrate");if(!button)return;
+ button.textContent=t(speechActive?"narrate_stop":"narrate_start");
+ button.setAttribute("aria-pressed",String(speechActive));
+}
+function cancelSpeech(){speechGeneration++;speechActive=false;if("speechSynthesis" in window)speechSynthesis.cancel();renderNarrationButton()}
+function readScreen(id,includeBody=true,manual=false,done){
+ if((mode!=="voice"&&!manual)||!lang||!$(id))return false;
  const root=$(id),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),parts=[];
  let node;
  while((node=walker.nextNode())){
@@ -149,7 +182,8 @@ function readScreen(id,includeBody=true){
  const buttons=visibleButtons(id),labels=buttons.map(buttonLabel);
  const body=includeBody?parts.join(" ").replace(/\s+/g," ").trim():"";
  const text=[body,labels.length?`${t("navigation_prompt")} ${labels.join(", ")}`:""].filter(Boolean).join(". ");
- if(text)speak(text,labels.length?()=>listenForNavigation(id):undefined);
+ if(!text)return false;
+ return speak(text,manual?done:labels.length?()=>listenForNavigation(id):done,manual);
 }
 function scheduleScreenRead(id){clearTimeout(screenReadTimer);screenReadTimer=setTimeout(()=>{if($(id).classList.contains("on"))readScreen(id)},120)}
 function buttonLabel(button){return (button.innerText||button.textContent||"").replace(/\s+/g," ").trim()}
@@ -192,10 +226,13 @@ function listenForNavigation(id){
  },status,false,()=>scheduleScreenRead(id));
 }
 function listen(done,el,forCall=false,onEmpty){
+ if(mode!=="voice"){setSt(el,t("voice_na"));return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR||!VOICE[lang]){setSt(el,t("voice_na"));return}
  const r=new SR();r.lang=VOICE[lang];r.continuous=true;r.interimResults=true;
  let transcript="",heard=false,submitted=false,blocked=false,silenceTimer;
+ activeRecognizer=r;
+ stopActiveRecognizer=()=>{blocked=true;r.stop()};
  if(forCall)callRecognizer=r;
  r.onstart=()=>setSt(el,t("listening"));
  r.onresult=e=>{
@@ -219,15 +256,17 @@ function listen(done,el,forCall=false,onEmpty){
    if(!heard&&!blocked&&onEmpty)onEmpty();
    if(el.textContent===t("listening"))setSt(el,"");
   }
+  if(activeRecognizer===r){activeRecognizer=null;stopActiveRecognizer=null}
  };
  try{r.start()}catch(e){
   if(forCall)callRecognizer=null;
+  if(activeRecognizer===r){activeRecognizer=null;stopActiveRecognizer=null}
   setSt(el,`Could not start voice input: ${e.message}`);
  }
 }
 function scheduleCallListen(delay=350){clearTimeout(callListenTimer);callListenTimer=setTimeout(()=>listenForCall(),delay)}
 function listenForCall(manual=false){
- if(!callActive||callBusy)return;
+ if(!callActive||mode!=="voice"||callBusy)return;
  if(callVoiceBlocked&&!manual)return;
  if(callRecognizer){callListenPending=true;return}
  if(manual)callVoiceBlocked=false;
@@ -261,7 +300,7 @@ async function ask(text){
  }
  setSt($("st2"),"");addMsg("ai",a);
  if(inCall&&mode==="voice")speak(a,()=>{callBusy=false;listenForCall()});
- else{if(inCall)callBusy=false;speak(a)}
+ else{if(inCall)callBusy=false}
 }
 function stopCam(){clearInterval(chk);stream&&stream.getTracks().forEach(x=>x.stop());stream=null;$("vid").hidden=$("fr").hidden=$("snap").hidden=true}
 function show(id){
@@ -279,19 +318,13 @@ async function openUp(){show("up");$("shot").hidden=$("usep").hidden=$("retake")
  catch(e){hk="cam_off";$("hint").textContent=t(hk)}}
 function preview(src){stopCam();$("shot").src=src;$("shot").hidden=$("usep").hidden=$("retake").hidden=false}
 function openConsent(){
- show("cs");setSt($("cst"),"");cancelSpeech();
- const prompt=`${t("consent_body")} ${t("consent_voice_required")}`;
+ show("cs");render();setSt($("cst"),"");cancelSpeech();
+ const prompt=`${t("consent_body")} ${t(mode==="voice"?"consent_voice_required":"consent_text_required")}`;
  const buttons=visibleButtons("cs").map(buttonLabel);
  const narration=mode==="voice"?`${prompt} ${t("navigation_prompt")} ${buttons.join(", ")}`:prompt;
  speak(narration,mode==="voice"?()=>listenForNavigation("cs"):undefined);
 }
 function consentOk(){consents.push({granted:true,time:new Date().toISOString(),lang});startCall()}
-async function beginVoiceCall(){
- if(!lang)return;
- mode="voice";render();
- if(lang!=="en"&&!(await loadLang(lang)))return;
- openConsent();
-}
 function startCall(){show("call");$("cb").innerHTML="";turns=[];topics=[];secs=0;$("clock").textContent="0:00";setSt($("st2"),"");
  callActive=true;callBusy=mode==="voice";callVoiceBlocked=false;callListenPending=false;
  cancelSpeech();
@@ -300,16 +333,56 @@ function startCall(){show("call");$("cb").innerHTML="";turns=[];topics=[];secs=0
  const greeting=`${t("greet")} ${t("call_stop_hint")} ${callButtons.length?`${t("call_buttons_prompt")} ${callButtons.join(", ")}`:""}`;
  addMsg("ai",greeting);
  if(mode==="voice")speak(greeting,()=>{callBusy=false;listenForCall()});
- else{callBusy=false;speak(greeting)}
+ else callBusy=false;
 }
+function chooseMode(next){
+ const wasChoosing=!$("modeDialog").hidden;
+ mode=next;
+ cancelSpeech();
+ if(stopActiveRecognizer)stopActiveRecognizer();
+ $("navst").hidden=true;
+ $("modeDialog").hidden=true;
+ $("appContent").inert=false;
+ render();
+ if(wasChoosing)$("lang").focus();
+ if(mode==="voice"&&lang)scheduleScreenRead(document.querySelector(".screen.on").id);
+}
+function toggleNarration(){
+ if(speechActive){
+  cancelSpeech();
+  const current=document.querySelector(".screen.on");
+  if(callActive&&mode==="voice"){callBusy=false;listenForCall()}
+  else if(mode==="voice"&&lang&&current)listenForNavigation(current.id);
+  return;
+ }
+ const current=document.querySelector(".screen.on"),voiceCall=callActive&&mode==="voice";
+ if(!lang||!current)return;
+ if(voiceCall)callBusy=true;
+ if(stopActiveRecognizer)stopActiveRecognizer();
+ const started=readScreen(current.id,true,true,()=>{
+  if(voiceCall&&callActive){callBusy=false;listenForCall()}
+  else if(mode==="voice")listenForNavigation(current.id);
+ });
+ if(!started){
+  if(voiceCall&&callActive){callBusy=false;listenForCall()}
+  setSt($("navst"),t("voice_na"));$("navst").hidden=false;
+ }
+}
+$("modeText").onclick=()=>chooseMode("text");
+$("modeVoice").onclick=()=>chooseMode("voice");
+$("modeClose").onclick=()=>chooseMode("text");
+$("modeDialog").onclick=e=>{if(e.target===$("modeDialog"))chooseMode("text")};
+document.onkeydown=e=>{if(e.key==="Escape"&&!$("modeDialog").hidden)chooseMode("text")};
 $("lang").onchange=async e=>{lang=e.target.value;render();const ready=await loadLang(lang);if(mode==="voice"&&ready)scheduleScreenRead("home")};
-$("mt").onclick=()=>{mode="text";cancelSpeech();$("navst").hidden=true;render()};$("mv").onclick=beginVoiceCall;
-$("upload").onclick=openUp;$("chat").onclick=()=>mode==="voice"?beginVoiceCall():openConsent();$("ok").onclick=openConsent;
+$("mt").onclick=()=>chooseMode("text");$("mv").onclick=()=>chooseMode("voice");
+$("narrate").onclick=toggleNarration;
+$("upload").onclick=openUp;$("optionsBtn").onclick=()=>{show("options");if(mode==="text")toggleNarration()};$("ok").onclick=openConsent;
 $("snap").onclick=()=>{const v=$("vid"),c=$("cv");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);preview(c.toDataURL("image/jpeg",.85))};
 $("file").onchange=e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=()=>preview(r.result);r.readAsDataURL(f)}};
 $("usep").onclick=$("sample").onclick=()=>show("cf");
 $("retake").onclick=openUp;
-$("micc").onclick=()=>{cancelSpeech();listen(async x=>{try{
+$("agreeText").onclick=consentOk;
+$("micc").onclick=()=>{if(mode!=="voice")return;cancelSpeech();listen(async x=>{try{
  const en=await toEnglish(x);
  isVerbalAgreement(en)?consentOk():setSt($("cst"),t("consent_voice_retry"));
 }catch(e){setSt($("cst"),`Translation unavailable: ${e.message}`)}},$("cst"))};
@@ -324,7 +397,7 @@ function endCall(){
  clearInterval(tick);
  logs.unshift({time:new Date().toLocaleString()+" · "+$("clock").textContent,topics:completedTopics});
  render();show("sum");
- speak(summarySpeech(completedTopics),mode==="voice"?()=>readScreen("sum",false):undefined,true);
+ if(mode==="voice")speak(summarySpeech(completedTopics),()=>readScreen("sum",false));
 }
 $("end").onclick=endCall;
 $("toRem").onclick=$("remb").onclick=()=>show("rm");
@@ -334,4 +407,5 @@ Q(".back").forEach(b=>b.onclick=()=>show("home"));
 $("en").value=JSON.stringify(T.en,null,1);
 $("apply").onclick=()=>{try{Object.assign(T,JSON.parse($("imp").value));$("st").textContent="Loaded "+Object.keys(T).length+" languages";render()}catch(e){$("st").textContent="That isn’t valid JSON."}};
 render();
+ $("modeText").focus();
 fetch("translations.json").then(r=>r.ok?r.json():{}).then(j=>{delete j.en;Object.assign(T,j);render()}).catch(()=>{});
