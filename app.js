@@ -111,7 +111,7 @@ async function post(path,body){
  try{
   r=await fetch(CONFIG.API_URL+path,{method:"POST",headers:{"Content-Type":"application/json","X-Key":CONFIG.API_KEY||""},body:JSON.stringify(body)});
  }catch(e){
-  throw new Error("Cannot reach the translation server");
+  throw new Error("Cannot reach the translation server. Check that Colab is running and config.js has its current Cloudflare tunnel URL.");
  }
  if(!r.ok){
   let detail="";
@@ -120,7 +120,7 @@ async function post(path,body){
  }
  return r.json();
 }
-async function toEnglish(text){if(lang==="en")return text;if(!API())throw new Error("no server");return (await post("/to_english",{lang,text})).english}
+async function toEnglish(text){if(lang==="en")return text;if(!API())throw new Error("No translation server is configured. Add the current Colab tunnel URL to config.js.");return (await post("/to_english",{lang,text})).english}
 async function loadLang(c){
  if(c==="en")return true;
  const missing=Object.keys(T.en).filter(k=>!T[c]?.[k]);
