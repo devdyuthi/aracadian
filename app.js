@@ -43,8 +43,8 @@ dose_val:"1 tablet",often_val:"Twice a day",food_val:"After food",days_val:"5 da
 confirm_ok:"Yes, this is correct",
 consent_title:"Before we start",
 consent_body:"Taking part is voluntary. The AI can make mistakes. Always confirm with your doctor or pharmacist.",
-consent_voice_required:"Say “I agree” aloud to continue.",
-consent_voice_retry:"I didn’t hear “I agree”. Please tap the microphone and try again.",
+consent_voice_required:"Say “I agree” or “I accept” aloud to continue.",
+consent_voice_retry:"I didn’t hear “I agree” or “I accept”. Please tap the microphone and try again.",
 tap_speak:"Tap to speak",listening:"Listening…",send:"Send",type_q:"Type your question",
 voice_na:"Voice isn’t available for this language here. Please type.",working:"Working…",
 greet:"Hello. Ask me about your prescription.",
@@ -201,11 +201,12 @@ function findButtonBySpeech(text,id){
   return normalizeCommand(buttonLabel(button))===target||(key&&normalizeCommand(T.en[key]||"")===target);
  });
 }
-function isVerbalAgreement(text){return /^(?:yes[,.! ]+)?i (?:do )?agree\b/i.test(text.trim())}
+function isVerbalAgreement(text){return /^(?:(?:yes|okay|ok) )?i (?:do )?(?:agree|accept|consent)\b/.test(normalizeCommand(text))}
 function listenForNavigation(id){
  if(mode!=="voice"||!lang||!$(id).classList.contains("on"))return;
  const status=$("navst");status.hidden=false;
  listen(async spoken=>{
+  if(id==="cs"&&isVerbalAgreement(spoken)){status.hidden=true;consentOk();return}
   let button=findButtonBySpeech(spoken,id);
    if(button){status.hidden=true;button.click();return}
    let english=lang==="en"?spoken:"",translationError;
@@ -383,6 +384,7 @@ $("usep").onclick=$("sample").onclick=()=>show("cf");
 $("retake").onclick=openUp;
 $("agreeText").onclick=consentOk;
 $("micc").onclick=()=>{if(mode!=="voice")return;cancelSpeech();listen(async x=>{try{
+ if(isVerbalAgreement(x)){consentOk();return}
  const en=await toEnglish(x);
  isVerbalAgreement(en)?consentOk():setSt($("cst"),t("consent_voice_retry"));
 }catch(e){setSt($("cst"),`Translation unavailable: ${e.message}`)}},$("cst"))};

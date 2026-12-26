@@ -15,7 +15,8 @@ Concept prototype with a sample prescription only. Not medical advice.
 2. Select a language. In Voice mode, the screen is read aloud and listens for
    spoken button names. "Hear about the options" describes the available features.
 3. Upload a prescription or choose the sample, confirm the details, then give
-   consent. In Text mode, tap "I agree and continue"; in Voice mode, say "I agree".
+   consent. In Text mode, tap "I agree and continue"; in Voice mode, say "I agree"
+   or "I accept". These English phrases are accepted without calling the translation server.
 4. In Voice mode the call screen listens for speech and groups recognition results until a
    two-second pause (or you can tap the microphone or type). Text mode uses typing only.
    Say "stop" in your language, "bye", or "goodbye" to end the call. In Voice mode,
